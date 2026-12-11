@@ -103,3 +103,35 @@ fig = g+l+f+theme_bw()+scale_colour_gradientn(colours = c("blue", "cyan", "green
 
 setwd(dir_save)
 ggsave(file = "3year_dist.png", plot = fig, units = "in", width = 11.69, height = 8.27)
+
+
+
+# アバンダンス（マツモ） ------------------------------------------------------------------
+df3 = df2 %>%
+  filter(species == "マツモ") %>%
+  group_by(year, plot) %>%
+  summarize(sum = sum(n), .groups = "drop")
+
+df_summary <- df3 %>%
+  group_by(year) %>%
+  summarise(
+    mean = mean(sum, na.rm = TRUE),
+    se = sd(sum, na.rm = TRUE) / sqrt(sum(!is.na(sum))),
+    .groups = "drop"
+  )
+
+y_breaks <- seq(
+  min(df_summary$mean, na.rm = TRUE),
+  max(df_summary$mean, na.rm = TRUE),
+  length.out = 4
+)[2:3]
+
+ggplot(df_summary, aes(x = year, y = mean)) +
+  geom_ribbon(aes(ymin = mean - se, ymax = mean + se),
+              fill = "grey70", alpha = 0.5) +
+  geom_hline(yintercept = y_breaks,
+             color = "red", linetype = "dashed") +
+  geom_line(linewidth = 1, color = "black") +
+  scale_y_continuous(labels = function(x) x / 200) +
+  labs(x = "Year", y = "Freq") +
+  theme_classic()
